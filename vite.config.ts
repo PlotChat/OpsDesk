@@ -15,6 +15,7 @@ export default defineConfig({
 			include: ["src/**/*.{ts,tsx}"],
 			exclude: ["src/**/*.test.{ts,tsx}", "src/**/*.d.ts", "src/main.tsx"],
 		},
+		setupFiles: ["./src/test/setup.ts"],
 	},
 	plugins: [react(), babel({ presets: [reactCompilerPreset()] }), tailwindcss()],
 });
