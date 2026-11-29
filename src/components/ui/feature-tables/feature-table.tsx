@@ -32,7 +32,7 @@ export interface FeatureTableProps extends React.ComponentProps<"section"> {
 
 function FeatureTable({ children, className, ...props }: FeatureTableProps) {
 	return (
-		<section className={cn(className, "w-full flex flex-col")} {...props}>
+		<section data-testid="feature-table-container" className={cn(className, "w-full flex flex-col")} {...props}>
 			{children}
 		</section>
 	);

@@ -117,7 +117,7 @@ export function DataTable<T>({
 
 			{/* Loading Overlay */}
 			{isLoading && data.length > 0 && (
-				<div className="absolute inset-0 flex items-center justify-center bg-background/10">
+				<div aria-label="Loading" role="status" className="absolute inset-0 flex items-center justify-center bg-background/10">
 					<CgSpinnerAlt className="animate-spin text-3xl" />
 				</div>
 			)}

@@ -1,3 +1,5 @@
+import { QueryClient } from "@tanstack/react-query";
+
 export { cn } from "cn";
 
 const currencyFormatter = new Intl.NumberFormat("en-US", {
@@ -28,3 +30,17 @@ export const calcTotalPages = (count: number | null, pageSize: number) => {
 
     return totalPages;
 };
+
+export function createTestQueryClient() {
+  return new QueryClient({
+    defaultOptions: {
+      queries: {
+        retry: false, // Prevents 3x exponential backoff timeouts on error tests
+        gcTime: 0,    // Clears cache immediately to prevent state bleed
+      },
+      mutations: {
+        retry: false,
+      },
+    },
+  });
+}

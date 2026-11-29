@@ -1,5 +1,4 @@
 import { Badge } from "@/components/ui/atoms/badge";
-import { Field, FieldLabel } from "@/components/ui/atoms/field";
 import {
 	Select,
 	SelectContent,
@@ -13,12 +12,14 @@ import type { Category } from "../types/types";
 import { useGetCategories } from "../hooks/useCategories";
 
 interface CategorySelectorProps {
+	id?: string,
 	chosenCategories: Category[];
 	onChange: (categories: Category[]) => void;
 	disabled?: boolean;
 }
 
 export function CategorySelector({
+	id,
 	chosenCategories,
 	onChange,
 	disabled = false,
@@ -33,8 +34,7 @@ export function CategorySelector({
 	const handleSelect = (idValue: string | null) => {
 		if (!idValue) return;
 
-		const selected =
-			categories?.find((c) => c.id === idValue)
+		const selected = categories?.find((c) => c.id === idValue);
 		const isRepeatingCategory = chosenCategories.find((c) => c.id === idValue);
 
 		if (selected && !isRepeatingCategory) {
@@ -47,14 +47,16 @@ export function CategorySelector({
 	};
 
 	return (
-		<Field>
-			<FieldLabel>Categories</FieldLabel>
-
+		<>
 			{/* Hide the dropdown entirely if disabled */}
 			{!disabled && (
 				<Select value="" onValueChange={handleSelect} disabled={disabled}>
-					<SelectTrigger className="w-full" disabled={availableCategories.length <= 0}>
-						<SelectValue placeholder={availableCategories.length > 0 ? "Add a category..." : "All categories added" }/>
+					<SelectTrigger id={id} className="w-full" disabled={availableCategories.length <= 0}>
+						<SelectValue
+							placeholder={
+								availableCategories.length > 0 ? "Add a category..." : "All categories added"
+							}
+						/>
 					</SelectTrigger>
 					<SelectContent>
 						<SelectGroup>
@@ -74,11 +76,7 @@ export function CategorySelector({
 					<span className="text-sm text-muted-foreground">No categories</span>
 				)}
 				{chosenCategories.map((c) => (
-					<Badge
-						key={c.id}
-						variant="secondary"
-						className="flex items-center gap-1"
-					>
+					<Badge key={c.id} variant="secondary" className="flex items-center gap-1">
 						<span>{c.name}</span>
 						{!disabled && (
 							<button
@@ -92,6 +90,6 @@ export function CategorySelector({
 					</Badge>
 				))}
 			</div>
-		</Field>
+		</>
 	);
 }

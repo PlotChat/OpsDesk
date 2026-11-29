@@ -1,10 +1,5 @@
 import { useState, type SubmitEvent } from "react";
-import {
-	Dialog,
-	DialogContent,
-	DialogHeader,
-	DialogTitle,
-} from "@/components/ui/atoms/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/atoms/dialog";
 import { Field, FieldGroup, FieldLabel, FieldSet } from "@/components/ui/atoms/field";
 import { Button } from "@/components/ui/atoms/button";
 import { Input } from "@base-ui/react";
@@ -24,12 +19,7 @@ export default function CreateProductDialog({
 	onOpenChange = () => {},
 	open,
 }: CreateProductDialogProps) {
-	const {
-		mutate: createProduct,
-		isError,
-		error,
-		isPending,
-	} = useCreateProduct();
+	const { mutate: createProduct, isError, error, isPending } = useCreateProduct();
 	const [name, setName] = useState("");
 	const [sku, setSku] = useState("");
 	const [price, setPrice] = useState("");
@@ -62,9 +52,7 @@ export default function CreateProductDialog({
 					<DialogTitle>{title}</DialogTitle>
 				</DialogHeader>
 
-				{isError && (
-					<div className="text-red-500 text-sm">Error: {error.message}</div>
-				)}
+				{isError && <div className="text-red-500 text-sm">Error: {error.message}</div>}
 
 				<form onSubmit={handleSubmit}>
 					<FieldSet>
@@ -118,10 +106,16 @@ export default function CreateProductDialog({
 									/>
 								</Field>
 							</div>
-							<CategorySelector
-								chosenCategories={chosenCategories || []}
-								onChange={(cValues) => {setChosenCategories(cValues)}}
-							/>
+							<Field>
+								<FieldLabel htmlFor="categories">Categories</FieldLabel>
+								<CategorySelector
+									id="categories"
+									chosenCategories={chosenCategories || []}
+									onChange={(cValues) => {
+										setChosenCategories(cValues);
+									}}
+								/>
+							</Field>
 						</FieldGroup>
 					</FieldSet>
 
