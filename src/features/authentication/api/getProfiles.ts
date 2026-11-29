@@ -7,7 +7,9 @@ import type {
 } from "@/components/ui/feature-tables/types";
 import type { UserProfileFilterType } from "../types/ProfileType";
 
-export async function getProfileByUserId({ id }: { id: UserProfile["id"] }) {
+export async function getProfileByUserId({ id }: { id: UserProfile["id"] }): Promise<
+	UserProfile | null
+> {
 	const { data, error } = await supabase
 		.from("profiles")
 		.select("*, roles(id, name)")
@@ -20,12 +22,15 @@ export async function getProfileByUserId({ id }: { id: UserProfile["id"] }) {
 
 	if (!data) return null;
 
-	return {
+	const roleName: UserProfileRole["name"] = data.roles?.name ?? "customer";
+	const profile: UserProfile = {
 		...data,
 		role_id: data.roles?.id ?? data.role_id,
-		role_name: data.roles?.name ?? "customer",
+		role_name: roleName,
 		created_at: formatTimeToDMY(data.created_at.toString()),
-	} as UserProfile;
+	};
+
+	return profile;
 }
 
 // export interface GetProfilesPagesProps extends FeatureTablePagesProps {
@@ -68,8 +73,9 @@ export async function getProfilesPages({
 	}
 
 	const formattedData: UserProfile[] = data.map((d: RawUserProfile) => {
-		const unwrappedRole = {
-			role_name: (d.roles?.name as UserProfileRole["name"]) ?? "customer",
+		const roleName: UserProfileRole["name"] = d.roles?.name ?? "customer";
+		const unwrappedRole: Pick<UserProfile, "role_name" | "role_id"> = {
+			role_name: roleName,
 			role_id: d.roles?.id ?? d.role_id,
 		};
 
@@ -85,7 +91,9 @@ export async function getProfilesPages({
 	return { data: formattedData, count, totalPages, error };
 }
 
-export async function getProfileByEmail({ email }: { email: string }) {
+export async function getProfileByEmail({ email }: { email: string }): Promise<
+	Omit<UserProfile, "role_name">
+> {
 	const { data, error } = await supabase
 		.from("profiles")
 		.select("*")
@@ -97,5 +105,6 @@ export async function getProfileByEmail({ email }: { email: string }) {
 
 	if (!data) throw new Error("User not found by provided email");
 
-	return data as UserProfile;
+	const profile: Omit<UserProfile, "role_name"> = data;
+	return profile;
 }

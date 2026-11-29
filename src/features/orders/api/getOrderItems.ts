@@ -7,7 +7,7 @@ export async function getOrderItemsByOrderId({ orderId }: { orderId: Order["id"]
 		.select("*, ...products(name)", { count: "exact" })
 		.eq("order_id", orderId);
 
-	const items = (data ?? []) as OrderItem[];
+	const items: OrderItem[] = (data ?? []);
 
 	let totalPrice = items.reduce(
 		(sum, item) => sum + item.unit_price * item.quantity,
@@ -23,7 +23,7 @@ export async function getOrderItemsByOrderId({ orderId }: { orderId: Order["id"]
 	if (!data) return null;
 
 	return {
-		data: (data ?? []) as OrderItem[],
+		data: (data ?? []),
 		count: count ?? 0,
 		totalPrice,
 	};

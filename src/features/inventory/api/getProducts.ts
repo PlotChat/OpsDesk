@@ -63,9 +63,11 @@ export async function getProductsPage({
 		query = query.gte("price", filterBy.minPrice);
 	}
 
+	const sortColumn: string = sortBy.column;
+
 	// Chain the sorting and pagination
 	const { data, error, count } = await query
-		.order(sortBy.column as string, { ascending: sortBy.isAscending })
+		.order(sortColumn, { ascending: sortBy.isAscending })
 		.order("id", { ascending: true }) // Secondary sort to guarantee stable pagination
 		.range(from, to);
 
@@ -73,21 +75,23 @@ export async function getProductsPage({
 		throw new Error("Failed fetching products");
 	}
 
-	const formattedData = data?.map((product: RawProduct) => {
-		// Unpacks categories from the data because its nested
-		const flatCategories =
-			product?.categories?.map((pc) => pc.categories).filter((c): c is Category => c !== null) ||
-			[];
-		const categoryName = flatCategories.map((c: Category | null) => c?.name).join(", ");
-		const createdDate = formatTimeToDMY(product.created_at);
+	const formattedData: Product[] = (data ?? []).map(
+		(product: RawProduct): Product => {
+			// Unpacks categories from the data because its nested
+			const flatCategories: Category[] =
+				product?.categories?.map((pc) => pc.categories).filter((c): c is Category => c !== null) ||
+				[];
+			const categoryName = flatCategories.map((c) => c.name).join(", ");
+			const createdDate = formatTimeToDMY(product.created_at);
 
-		return {
-			...product,
-			categories: flatCategories as Category[],
-			created_at: createdDate,
-			category_name: categoryName || "Uncategorized",
-		};
-	}) as Product[];
+			return {
+				...product,
+				categories: flatCategories,
+				created_at: createdDate,
+				category_name: categoryName || "Uncategorized",
+			};
+		},
+	);
 
 	const totalPages = calcTotalPages(count, pageSize);
 
@@ -106,11 +110,11 @@ export async function getProduct({ id }: { id: string }): Promise<Product> {
 	}
 
 	// Unpacks categories from the data because its nested */
-	const flatCategories =
+	const flatCategories: Category[] =
 		data?.categories
 			?.map((pc: ProductCategoryJunction) => pc.categories)
 			.filter((c: Category): c is Category => c !== null) || [];
-	const categoryName = flatCategories.map((c: Category | null) => c?.name).join(", ");
+	const categoryName = flatCategories.map((c) => c.name).join(", ");
 
 	return {
 		...data,
@@ -126,7 +130,7 @@ export async function getProductsBySku({ sku }: { sku: string }): Promise<Produc
 
 	if (!data) throw new Error("Product not found by provided SKU");
 
-	return data as Product;
+	return data;
 }
 
 export interface getTopSellingProductsProps {
@@ -134,7 +138,7 @@ export interface getTopSellingProductsProps {
 	daysBack: number;
 }
 
-export async function getTopSellingProducts({ amount, daysBack }: getTopSellingProductsProps) {
+export async function getTopSellingProducts({ amount, daysBack }: getTopSellingProductsProps): Promise<TopSellingProduct[]> {
 	const { data, error } = await supabase
 		.rpc("get_most_ordered_products", { days_back: daysBack })
 		.range(0, amount - 1);
@@ -150,5 +154,5 @@ export async function getTopSellingProducts({ amount, daysBack }: getTopSellingP
 		created_at: formatTimeToDMY(d.created_at.toString()),
 	}));
 
-	return formattedData as TopSellingProduct[];
+	return formattedData;
 }

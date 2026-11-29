@@ -20,7 +20,9 @@ export interface getRevenueByCategoryProps {
 	daysBack: number;
 }
 
-export async function getRevenueByCategory({ daysBack }: getRevenueByCategoryProps) {
+export async function getRevenueByCategory({
+	daysBack,
+}: getRevenueByCategoryProps): Promise<RevenueCategory[]> {
 	const { data, error } = await supabase.rpc("get_revenue_by_category", { days_back: daysBack });
 
 	if (error) {
@@ -29,5 +31,5 @@ export async function getRevenueByCategory({ daysBack }: getRevenueByCategoryPro
 
 	if (!data) return [];
 
-	return data as RevenueCategory[];
+	return data;
 }
