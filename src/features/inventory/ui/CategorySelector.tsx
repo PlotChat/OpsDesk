@@ -10,9 +10,10 @@ import {
 import { RxCross2 } from "react-icons/rx";
 import type { Category } from "../types/types";
 import { useGetCategories } from "../hooks/useCategories";
+import { CgSpinner } from "react-icons/cg";
 
 interface CategorySelectorProps {
-	id?: string,
+	id?: string;
 	chosenCategories: Category[];
 	onChange: (categories: Category[]) => void;
 	disabled?: boolean;
@@ -24,7 +25,7 @@ export function CategorySelector({
 	onChange,
 	disabled = false,
 }: CategorySelectorProps) {
-	const { categories } = useGetCategories();
+	const { categories, isPending } = useGetCategories();
 
 	// Only show categories that haven't been selected yet
 	const availableCategories = categories?.filter(
@@ -46,17 +47,38 @@ export function CategorySelector({
 		onChange(chosenCategories.filter((c) => c.id !== idToRemove));
 	};
 
+	const getPlaceholder = () => {
+		// Initial load, waiting for server response
+		if (isPending) {
+			return (
+				<span className="flex items-center gap-1">
+					<CgSpinner className="animate-spin" />
+					Loading...
+				</span>
+			);
+		}
+
+		// Loaded but the database has no categories
+		if (categories.length === 0) {
+			return "No categories found";
+		}
+
+		// Loaded with categories
+		return availableCategories.length > 0 ? "Add a category..." : "All categories added";
+	};
+
 	return (
 		<>
 			{/* Hide the dropdown entirely if disabled */}
 			{!disabled && (
 				<Select value="" onValueChange={handleSelect} disabled={disabled}>
-					<SelectTrigger id={id} className="w-full" disabled={availableCategories.length <= 0}>
-						<SelectValue
-							placeholder={
-								availableCategories.length > 0 ? "Add a category..." : "All categories added"
-							}
-						/>
+					<SelectTrigger
+						id={id}
+						className="w-full"
+						aria-busy={isPending}
+						disabled={disabled || availableCategories.length <= 0 || isPending}
+					>
+						<SelectValue placeholder={getPlaceholder()} />
 					</SelectTrigger>
 					<SelectContent>
 						<SelectGroup>
@@ -72,21 +94,22 @@ export function CategorySelector({
 
 			{/* Always show the chosen categories */}
 			<div className="flex flex-wrap gap-2 mt-2">
-				{chosenCategories.length === 0 && disabled && (
-					<span className="text-sm text-muted-foreground">No categories</span>
+				{chosenCategories.length === 0 && (
+					<span className="text-sm ms-1.5 text-muted-foreground">No categories chosen</span>
 				)}
 				{chosenCategories.map((c) => (
 					<Badge key={c.id} variant="secondary" className="flex items-center gap-1">
 						<span>{c.name}</span>
-						{!disabled && (
+						{
 							<button
 								type="button"
 								onClick={() => handleRemove(c.id)}
 								className="text-muted-foreground hover:text-foreground focus:outline-none"
+								aria-label={`Remove ${c.name}`}
 							>
 								<RxCross2 className="h-3 w-3" />
 							</button>
-						)}
+						}
 					</Badge>
 				))}
 			</div>
