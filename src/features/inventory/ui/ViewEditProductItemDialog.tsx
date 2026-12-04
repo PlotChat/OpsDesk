@@ -20,7 +20,6 @@ type ViewEditProductItemDialogProps = {
 	onOpenChange?: (isOpen: boolean) => void;
 	title: string;
 	open?: boolean;
-	viewMode?: "edit" | "view";
 };
 
 export default function ViewEditProductItemDialog({
@@ -33,12 +32,16 @@ export default function ViewEditProductItemDialog({
 
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogContent>
+			<DialogContent aria-describedby={undefined}>
 				<DialogHeader>
 					<DialogTitle>{title}</DialogTitle>
 				</DialogHeader>
 
-				{isError && <div className="py-4 text-sm text-red-500">Error: {error.message}</div>}
+				{isError && (
+					<div role="alert" className="py-4 text-sm text-red-500">
+						Error: {error.message}
+					</div>
+				)}
 
 				{isPending || !product ? (
 					<ViewEditProductSkeleton />
@@ -63,8 +66,8 @@ function ProductEditForm({
 	// Initializes directly from the product object when its done fetching
 	const [name, setName] = useState(product.name || "");
 	const [sku, setSku] = useState(product.sku || "");
-	const [price, setPrice] = useState<number | "">(product.price || "");
-	const [stock, setStock] = useState<number | "">(product.stock_level || "");
+	const [price, setPrice] = useState<number | "">(product.price ?? "");
+	const [stock, setStock] = useState<number | "">(product.stock_level ?? "");
 	const [chosenCategories, setChosenCategories] = useState<Category[]>(product.categories || []);
 	const [localError, setLocalError] = useState<string>("");
 
@@ -77,11 +80,12 @@ function ProductEditForm({
 		return false;
 	});
 
+	const originalIds = new Set(product.categories?.map((c) => c.id));
 	const categoriesChanged =
-		chosenCategories.length !== (product.categories?.length || 0) ||
-		chosenCategories.some((chosen) =>
-			product.categories?.find((original: Category) => original.id !== chosen.id),
-		);
+		// True when size changes
+		chosenCategories.length !== originalIds.size ||
+		// True when at least 1 chosen does not belong in the original
+		chosenCategories.some((chosen) => !originalIds.has(chosen.id));
 
 	const hasInputChanged =
 		name !== product.name ||
@@ -135,9 +139,6 @@ function ProductEditForm({
 				},
 			},
 		);
-
-		setIsEdit(false);
-		setLocalError("");
 	};
 
 	return (
@@ -145,91 +146,146 @@ function ProductEditForm({
 			<FieldSet>
 				<FieldGroup className="flex flex-col gap-4 mt-2">
 					{/* Error space */}
-					<div className="h-5 -mt-2.5 -mb-2 text-red-500">{localError}</div>
+					<div role="alert" aria-live="polite" className="h-5 -mt-2.5 -mb-2 text-red-500">
+						{localError}
+					</div>
 
 					<Field className={getFieldStyles(isEdit)}>
 						<div className="flex justify-between">
-							<FieldLabel>Id</FieldLabel>
-							<CopyButton value={product.id}></CopyButton>
+							<FieldLabel htmlFor="editProductId">Id</FieldLabel>
+							<CopyButton value={product.id} aria-label="Copy product ID"></CopyButton>
 						</div>
 						{isEdit ? (
-							<Input className={inputTextStyles} value={product.id || ""} disabled={true} />
+							<Input
+								id={"editProductId"}
+								className={inputTextStyles}
+								value={product.id || ""}
+								disabled={true}
+							/>
 						) : (
-							<div className="text-md">{product.id}</div>
+							<div aria-labelledby="viewProductIdLabel" className="text-md">
+								{product.id}
+							</div>
 						)}
 					</Field>
 
 					<Field className={getFieldStyles(isEdit)}>
 						<div className="flex justify-between">
-							<FieldLabel>Name</FieldLabel>
-							<CopyButton value={name}></CopyButton>
+							{isEdit ? (
+								<FieldLabel htmlFor="editProductName">Name</FieldLabel>
+							) : (
+								<span id="viewProductNameLabel" className="text-sm font-medium">
+									Name
+								</span>
+							)}
+							<CopyButton value={name} aria-label="Copy product name" />
 						</div>
 						{isEdit ? (
 							<Input
+								id="editProductName"
 								className={inputTextStyles}
 								value={name}
 								disabled={!isEdit || isPending}
+								aria-invalid={!!localError && name.trim() === ""}
 								onChange={(e) => setName(e.currentTarget.value)}
 							/>
 						) : (
-							<div className="text-md">{name}</div>
+							<div role="region" aria-labelledby="viewProductNameLabel" className="text-md">
+								{name}
+							</div>
 						)}
 					</Field>
 
 					<Field className={getFieldStyles(isEdit)}>
 						<div className="flex justify-between">
-							<FieldLabel>SKU</FieldLabel>
-							<CopyButton value={sku}></CopyButton>
+							{isEdit ? (
+								<FieldLabel htmlFor="editProductSku">SKU</FieldLabel>
+							) : (
+								<span id="viewProductSkuLabel" className="text-sm font-medium">
+									SKU
+								</span>
+							)}
+							<CopyButton value={sku} aria-label="Copy product SKU" />
 						</div>
 						{isEdit ? (
 							<Input
+								id="editProductSku"
 								className={inputTextStyles}
 								value={sku}
 								disabled={!isEdit || isPending}
+								aria-invalid={!!localError && sku.trim() === ""}
 								onChange={(e) => setSku(e.currentTarget.value)}
 							/>
 						) : (
-							<div className="text-md">{sku}</div>
+							<div role="region" aria-labelledby="viewProductSkuLabel" className="text-md">
+								{sku}
+							</div>
 						)}
 					</Field>
 
 					<div className="flex gap-4">
 						<Field className={getFieldStyles(isEdit)}>
 							<div className="flex justify-between">
-								<FieldLabel>Price</FieldLabel>
-								<CopyButton value={String(price)}></CopyButton>
+								{isEdit ? (
+									<FieldLabel htmlFor="editProductPrice">Price</FieldLabel>
+								) : (
+									<span id="viewProductPriceLabel" className="text-sm font-medium">
+										Price
+									</span>
+								)}
+								<CopyButton value={String(price)} aria-label="Copy product price" />
 							</div>
 							{isEdit ? (
 								<Input
+									id="editProductPrice"
 									className={inputTextStyles}
 									type="number"
 									step="0.01"
 									min="0"
 									value={price}
 									disabled={!isEdit || isPending}
-									onChange={(e) => setPrice(Number(e.currentTarget.value))}
+									aria-invalid={!!localError && (price === "" || price < 0)}
+									onChange={(e) => {
+										const val = e.currentTarget.value;
+										setPrice(val === "" ? "" : Number(val));
+									}}
 								/>
 							) : (
-								<div className="text-md">{price}</div>
+								<div role="region" aria-labelledby="viewProductPriceLabel" className="text-md">
+									{price}
+								</div>
 							)}
 						</Field>
 
 						<Field className={getFieldStyles(isEdit)}>
 							<div className="flex justify-between">
-								<FieldLabel>Stock</FieldLabel>
-								<CopyButton value={String(stock)}></CopyButton>
+								{isEdit ? (
+									<FieldLabel htmlFor="editProductStock">Stock</FieldLabel>
+								) : (
+									<span id="viewProductStockLabel" className="text-sm font-medium">
+										Stock
+									</span>
+								)}
+								<CopyButton value={String(stock)} aria-label="Copy product stock" />
 							</div>
 							{isEdit ? (
 								<Input
+									id="editProductStock"
 									className={inputTextStyles}
 									type="number"
-									min={"0"}
+									min="0"
 									value={stock}
 									disabled={!isEdit || isPending}
-									onChange={(e) => setStock(Number(e.currentTarget.value))}
+									aria-invalid={!!localError && (stock === "" || stock < 0)}
+									onChange={(e) => {
+										const val = e.currentTarget.value;
+										setStock(val === "" ? "" : Number(val));
+									}}
 								/>
 							) : (
-								<div className="text-md">{stock}</div>
+								<div role="region" aria-labelledby="viewProductStockLabel" className="text-md">
+									{stock}
+								</div>
 							)}
 						</Field>
 					</div>
@@ -264,7 +320,7 @@ function ProductEditForm({
 						>
 							Cancel
 						</Button>
-						<Button className={"w-30"} type="submit" variant="default">
+						<Button aria-disabled={isPending} className={"w-30"} type="submit" variant="default">
 							{isPending ? "Saving..." : "Save Changes"}
 						</Button>
 					</>
@@ -276,33 +332,40 @@ function ProductEditForm({
 
 function ViewEditProductSkeleton() {
 	return (
-		<FieldSet>
-			<FieldGroup className="flex flex-col gap-4 mt-6">
-				<Field>
-					<div className={`${getFieldStyles()} h-19 animate-pulse`}></div>
-				</Field>
-				<Field>
-					<div className={`${getFieldStyles()} h-19 animate-pulse`}></div>
-				</Field>
-				<Field>
-					<div className={`${getFieldStyles()} h-19 animate-pulse`}></div>
-				</Field>
-				<div className="flex gap-4">
-					<Field className="flex-1">
+		<div role="status" aria-busy="true" aria-label="Loading product details">
+			<FieldSet>
+				<FieldGroup className="flex flex-col gap-4 mt-6">
+					<Field>
 						<div className={`${getFieldStyles()} h-19 animate-pulse`}></div>
 					</Field>
-					<Field className="flex-1">
+					<Field>
 						<div className={`${getFieldStyles()} h-19 animate-pulse`}></div>
 					</Field>
+					<Field>
+						<div className={`${getFieldStyles()} h-19 animate-pulse`}></div>
+					</Field>
+					<div className="flex gap-4">
+						<Field className="flex-1">
+							<div className={`${getFieldStyles()} h-19 animate-pulse`}></div>
+						</Field>
+						<Field className="flex-1">
+							<div className={`${getFieldStyles()} h-19 animate-pulse`}></div>
+						</Field>
+					</div>
+					<Field>
+						<div className={`${getFieldStyles()} h-15 animate-pulse`}></div>
+					</Field>
+				</FieldGroup>
+				<div className="mt-2 gap-2 flex justify-end">
+					<Button
+						type="button"
+						disabled
+						variant="secondary"
+						className={"animate-pulse w-15"}
+					></Button>
+					<Button type="button" disabled variant="default" className={"animate-pulse w-15"}></Button>
 				</div>
-				<Field>
-					<div className={`${getFieldStyles()} h-15 animate-pulse`}></div>
-				</Field>
-			</FieldGroup>
-			<div className="mt-2 gap-2 flex justify-end">
-				<Button type="button" disabled variant="secondary" className={"animate-pulse w-15"}></Button>
-				<Button type="button" disabled variant="default" className={"animate-pulse w-15"}></Button>
-			</div>
-		</FieldSet>
+			</FieldSet>
+		</div>
 	);
 }
