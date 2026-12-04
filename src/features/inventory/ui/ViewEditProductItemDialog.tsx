@@ -152,18 +152,24 @@ function ProductEditForm({
 
 					<Field className={getFieldStyles(isEdit)}>
 						<div className="flex justify-between">
-							<FieldLabel htmlFor="editProductId">Id</FieldLabel>
-							<CopyButton value={product.id} aria-label="Copy product ID"></CopyButton>
+							{isEdit ? (
+								<FieldLabel htmlFor="editProductId">Id</FieldLabel>
+							) : (
+								<span id="viewProductIdLabel" className="text-sm font-medium">
+									Id
+								</span>
+							)}
+							<CopyButton value={product.id} aria-label="Copy product ID" />
 						</div>
 						{isEdit ? (
 							<Input
-								id={"editProductId"}
+								id="editProductId"
 								className={inputTextStyles}
 								value={product.id || ""}
 								disabled={true}
 							/>
 						) : (
-							<div aria-labelledby="viewProductIdLabel" className="text-md">
+							<div role="region" aria-labelledby="viewProductIdLabel" className="text-md">
 								{product.id}
 							</div>
 						)}
@@ -363,7 +369,12 @@ function ViewEditProductSkeleton() {
 						variant="secondary"
 						className={"animate-pulse w-15"}
 					></Button>
-					<Button type="button" disabled variant="default" className={"animate-pulse w-15"}></Button>
+					<Button
+						type="button"
+						disabled
+						variant="default"
+						className={"animate-pulse w-15"}
+					></Button>
 				</div>
 			</FieldSet>
 		</div>
