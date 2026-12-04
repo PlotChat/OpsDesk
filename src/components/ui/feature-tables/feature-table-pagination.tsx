@@ -35,6 +35,7 @@ export function FeatureTablePagination({
 							if (currentPage > 1) onPageChange(currentPage - 1);
 						}}
 						className={currentPage <= 1 ? "pointer-events-none opacity-50" : ""}
+						aria-disabled = {currentPage <= 1}
 					/>
 				</PaginationItem>
 
@@ -50,6 +51,7 @@ export function FeatureTablePagination({
 									e.preventDefault();
 									onPageChange(p as number);
 								}}
+								aria-disabled={currentPage === p}
 							>
 								{p}
 							</PaginationLink>
@@ -67,6 +69,7 @@ export function FeatureTablePagination({
 						className={
 							currentPage >= totalPages ? "pointer-events-none opacity-50" : ""
 						}
+						aria-disabled = {currentPage >= totalPages}
 					/>
 				</PaginationItem>
 			</PaginationContent>
