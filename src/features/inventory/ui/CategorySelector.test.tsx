@@ -36,9 +36,9 @@ describe("CategorySelector", () => {
 		render(<CategorySelector chosenCategories={[]} onChange={() => {}}></CategorySelector>);
 
 		await user.click(screen.getByRole("combobox"));
-		expect(screen.findByRole("option", { name: /cate1/i })).toBeInTheDocument();
-		expect(screen.findByRole("option", { name: /cate2/i })).toBeInTheDocument();
-		expect(screen.findByRole("option", { name: /cate3/i })).toBeInTheDocument();
+		expect(await screen.findByRole("option", { name: /cate1/i })).toBeInTheDocument();
+		expect(await screen.findByRole("option", { name: /cate2/i })).toBeInTheDocument();
+		expect(await screen.findByRole("option", { name: /cate3/i })).toBeInTheDocument();
 	});
 
 	it("chooses and displays categories when the user clicks on an option", async () => {
