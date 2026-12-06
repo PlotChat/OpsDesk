@@ -13,7 +13,15 @@ export default defineConfig({
 		coverage: {
 			provider: "v8",
 			include: ["src/**/*.{ts,tsx}"],
-			exclude: ["src/**/*.test.{ts,tsx}", "src/**/*.d.ts", "src/main.tsx"],
+			exclude: [
+				"src/main.tsx",
+				"src/components/ui/atoms/**", // shadcn / Base UI primitives
+				"**/api/**", // Supabase fetchers
+				"**/hooks/**", // TanStack Query wrappers
+				"**/types/**",
+				"**/*.d.ts",
+				"**/*.test.{ts,tsx}",
+			],
 		},
 		setupFiles: ["./src/test/setup.ts"],
 	},
