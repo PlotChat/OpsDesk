@@ -46,15 +46,17 @@ const ViewHandleOrderDialog = ({
 					<>
 						<div className={labelStyles}>
 							<div className="flex justify-between">
-								<label>Customer Name</label>
+								<span id="customer-name-label">Customer Name</span>
 								<CopyButton value={order?.customer_name || ""}></CopyButton>
 							</div>
-							<span>{order?.customer_name}</span>
+							<span role="definition" aria-labelledby="customer-name-label">
+								{order?.customer_name}
+							</span>
 						</div>
 
 						<div className={labelStyles}>
 							<div className="flex justify-between">
-								<label>Status</label>
+								<span id="status-label">Status</span>
 								<CopyButton value={order?.status || ""}></CopyButton>
 							</div>
 
@@ -63,11 +65,15 @@ const ViewHandleOrderDialog = ({
 
 						<div className={cn(labelStyles, "overflow-scroll")}>
 							<div className="flex justify-between">
-								<label>Ordered Products</label>
+								<span id="ordered-products-label">Ordered Products</span>
 							</div>
 							<Separator className={"my-3"}></Separator>
 
-							<div className="flex flex-col justify-between gap-2">
+							<div
+								role="group"
+								aria-labelledby="ordered-products-label"
+								className="flex flex-col justify-between gap-2"
+							>
 								{!isPending && order && (
 									<OrderItemsTable
 										orderId={order.id}
@@ -92,7 +98,9 @@ const ViewHandleOrderDialog = ({
 };
 export default ViewHandleOrderDialog;
 
-const ViewHandleOrderStatusSelect = ({ order }: { order: Order }) => {
+export const ViewHandleOrderStatusSelect = ({
+	order,
+}: { order: Order }) => {
 	const {
 		orderStatuses,
 		isError: isOrderStatusError,
@@ -122,7 +130,7 @@ const ViewHandleOrderStatusSelect = ({ order }: { order: Order }) => {
 					setChosenStatus(value || null);
 				}}
 			>
-				<SelectTrigger className="w-full max-w-48">
+				<SelectTrigger aria-labelledby="status-label" className="w-full max-w-48">
 					<SelectValue placeholder="None">
 						{isOrderStatusPending || isStatusUpdatePending ? "Loading..." : chosenStatus}
 					</SelectValue>
@@ -153,17 +161,23 @@ const ViewHandleOrderStatusSelect = ({ order }: { order: Order }) => {
 			)}
 
 			{isOrderStatusError && !isOrderStatusPending && (
-				<span className="text-red-500">Error loading order statuses</span>
+				<span role="alert" aria-live="polite" className="text-red-500">
+					Error loading order statuses
+				</span>
 			)}
 
-			{isStatusUpdateError && <span className="text-red-500">Error updating order status</span>}
+			{isStatusUpdateError && (
+				<span role="alert" aria-live="polite" className="text-red-500">
+					Error updating order status
+				</span>
+			)}
 		</div>
 	);
 };
 
 const ViewHandleOrderDialogSkeleton = () => {
 	return (
-		<>
+		<div role="status" aria-busy="true" aria-label="Loading order">
 			<div className={cn(labelStyles, "h-17 animate-pulse")}>
 				<div className="flex justify-between"></div>
 			</div>
@@ -179,6 +193,6 @@ const ViewHandleOrderDialogSkeleton = () => {
 			<div className="flex justify-end gap-2">
 				<Button disabled variant={"secondary"} className={"animate-pulse w-15"}></Button>
 			</div>
-		</>
+		</div>
 	);
 };
