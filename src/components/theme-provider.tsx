@@ -1,74 +1,88 @@
-import { createContext, useContext, useEffect, useState } from "react"
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 
-type Theme = "dark" | "light" | "system"
+type Theme = "dark" | "light" | "system";
 
 type ThemeProviderProps = {
-  children: React.ReactNode
-  defaultTheme?: Theme
-  storageKey?: string
-}
+	children: React.ReactNode;
+	defaultTheme?: Theme;
+	storageKey?: string;
+};
 
 type ThemeProviderState = {
-  theme: Theme
-  setTheme: (theme: Theme) => void
-}
+	theme: Theme;
+	setTheme: (theme: Theme) => void;
+};
 
 const initialState: ThemeProviderState = {
-  theme: "system",
-  setTheme: () => null,
-}
+	theme: "system",
+	setTheme: () => null,
+};
 
-const ThemeProviderContext = createContext<ThemeProviderState>(initialState)
+const ThemeProviderContext = createContext<ThemeProviderState>(initialState);
+
+const isValidTheme = (value: string | null): value is Theme =>
+	value === "light" || value === "dark" || value === "system";
 
 export function ThemeProvider({
-  children,
-  defaultTheme = "system",
-  storageKey = "vite-ui-theme",
-  ...props
+	children,
+	defaultTheme = "system",
+	storageKey = "vite-ui-theme",
+	...props
 }: ThemeProviderProps) {
-  const [theme, setTheme] = useState<Theme>(
-    () => (localStorage.getItem(storageKey) as Theme) || defaultTheme
-  )
+	const [theme, setTheme] = useState<Theme>(
+		// First visits will always default to defaultTheme
+		() => (localStorage.getItem(storageKey) as Theme) || defaultTheme,
+	);
 
-  useEffect(() => {
-    const root = window.document.documentElement
+	// Sync state when another browser tab updates localStorage
+	useEffect(() => {
+		const handleStorage = (ev: StorageEvent) => {
+			if (ev.key !== storageKey || !isValidTheme(ev.newValue)) return;
 
-    root.classList.remove("light", "dark")
+			setTheme(ev.newValue);
+		};
 
-    if (theme === "system") {
-      const systemTheme = window.matchMedia("(prefers-color-scheme: dark)")
-        .matches
-        ? "dark"
-        : "light"
+		window.addEventListener("storage", handleStorage);
+		return () => window.removeEventListener("storage", handleStorage);
+	}, [storageKey]);
 
-      root.classList.add(systemTheme)
-      return
-    }
+	// Apply theme to <html> and persist actual theme changes
+	useEffect(() => {
+		const root = window.document.documentElement;
+		root.classList.remove("light", "dark");
 
-    root.classList.add(theme)
-  }, [theme])
+		const appliedTheme =
+			theme === "system"
+				? window.matchMedia("(prefers-color-scheme: dark)").matches
+					? "dark"
+					: "light"
+				: theme;
 
-  const value = {
-    theme,
-    setTheme: (theme: Theme) => {
-      localStorage.setItem(storageKey, theme)
-      setTheme(theme)
-    },
-  }
+		root.classList.add(appliedTheme);
 
-  return (
-    <ThemeProviderContext {...props} value={value}>
-      {children}
-    </ThemeProviderContext>
-  )
+		// Stops duplicate writes
+		if (localStorage.getItem(storageKey) !== theme) {
+			localStorage.setItem(storageKey, theme);
+		}
+	}, [theme, storageKey]);
+
+	const value = {
+		theme,
+		setTheme,
+	};
+
+	return (
+		<ThemeProviderContext {...props} value={value}>
+			{children}
+		</ThemeProviderContext>
+	);
 }
 
 // eslint-disable-next-line react-refresh/only-export-components
 export const useTheme = () => {
-  const context = useContext(ThemeProviderContext)
+	const context = useContext(ThemeProviderContext);
 
-  if (context === undefined)
-    throw new Error("useTheme must be used within a ThemeProvider")
+	if (context === undefined) throw new Error("useTheme must be used within a ThemeProvider");
 
-  return context
-}
+	return context;
+};
