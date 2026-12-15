@@ -71,12 +71,13 @@ const CreateOrderItemsActions = ({
 }) => {
 	return (
 		<Button
+			aria-label={`Remove order item: ${row.name}`}
 			variant={"destructive"}
 			onClick={() => {
 				onRemoveItem(row);
 			}}
 		>
-			<FaRegTrashAlt />
+			<FaRegTrashAlt aria-hidden="true" />
 		</Button>
 	);
 };
